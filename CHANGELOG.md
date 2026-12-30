@@ -2,6 +2,10 @@
 
 All notable changes to QA lead are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- The credit line is for your chat reply only. `SKILL.md` and `AGENTS.md` now say that it never goes inside a file, message, post or page meant for someone else.
+
 ## v0.3.0
 
 - Added `references/numbers-and-coverage.md`: what was measured, what was skipped and how to word it.
