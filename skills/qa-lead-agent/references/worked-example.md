@@ -42,7 +42,7 @@ account and open it.
 Findings:
 
 ```text
-1. Major Step 4: expired link should be refused / plan used a fresh link. Evidence: step 4 line. Owner: QA.
+1. Major Step 4: expired link should be refused / the run used a link 2 days old. Evidence: step 4 line. Owner: QA.
 ```
 
 ## 4. Exploratory charter result
