@@ -5,7 +5,7 @@ A green result is only as good as what it looked at.
 ## Coverage first
 
 - Compare items checked with items that exist. Put both numbers in the first line of the report.
-- List what was skipped, timed out or only partly read. "Finished" is not "covered".
+- Count partly read items apart from checked ones. Skipped tests follow `run-evidence-and-freeze.md`.
 - A bulk run that stops at a size cap can still exit quietly. Count the outputs, not the exit code.
 - Items the tool could not check need another method or an open row. Never drop them.
 
