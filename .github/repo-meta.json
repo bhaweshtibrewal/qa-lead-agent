@@ -1,6 +1,6 @@
 {
   "description": "QA Lead Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It turns each feature's acceptance criteria into a proof plan, sizes proof by risk (money, sign-in, data loss, public pages), judges evidence clause by clause as VERIFIED, PARTIAL or FAILED, ranks bugs as Blocker. Apache-2.0.",
-  "homepage": "https://github.com/bhaweshtibrewal/xtarvrse-skills",
+  "homepage": "https://bhaweshtibrewal.github.io/xtarvrse-skills/qa-lead-agent/",
   "topics": [
     "qa",
     "quality-assurance",
