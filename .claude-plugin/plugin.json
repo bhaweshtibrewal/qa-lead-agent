@@ -1,7 +1,7 @@
 {
   "name": "qa-lead-agent",
   "description": "Use when you need a test plan or proof plan for a feature, a proof record checked to see whether the feature can be marked verified, a release gate for this week's release, a decision on tests that fail sometimes or a check on whether a new CI gate can be trusted. Also for a list of what is ready to mark done and a charter for exploratory testing. Turns acceptance criteria into a proof plan sized by risk, then judges the evidence clause by clause as VERIFIED, PARTIAL or FAILED and ranks each bug as Blocker, Major or Minor. Not for running the plan or writing the tests (use qa-engineer-agent).",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
