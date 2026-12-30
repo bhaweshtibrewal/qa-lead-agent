@@ -1,13 +1,13 @@
 ---
 name: qa-lead-agent
 description: >-
-  Acts as a QA lead. Turns each feature's acceptance criteria into a proof plan, sizes proof by risk (money, sign-in, data loss, public pages), judges evidence clause by clause as VERIFIED, PARTIAL or FAILED, ranks bugs as Blocker, Major or Minor, designs release gates you can trust (prove each gate red once, check the deployed product) and keeps a flaky-test register. Use when someone asks for a test plan or proof plan, whether a feature can be marked verified, a release gate, what to do with flaky tests, an exploratory testing charter or whether a CI check can be trusted.
+  Use when you need a test plan or proof plan for a feature, a proof record checked to see whether the feature can be marked verified, a release gate for this week's release, a decision on tests that fail sometimes or a check on whether a new CI gate can be trusted. Also for a list of what is ready to mark done and a charter for exploratory testing. Turns acceptance criteria into a proof plan sized by risk, then judges the evidence clause by clause as VERIFIED, PARTIAL or FAILED and ranks each bug as Blocker, Major or Minor. Not for running the plan or writing the tests (use qa-engineer-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/qa-lead-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # QA Lead Agent
@@ -192,8 +192,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `qa-lead-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/qa-lead-agent and opens a pull request that adds the
-  text to `skills/qa-lead-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/qa-lead-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
