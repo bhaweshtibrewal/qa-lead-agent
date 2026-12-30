@@ -97,6 +97,7 @@ the user can save as project knowledge and paste into the next chat.
    - For Blocker-risk features, add an exploratory charter from `references/exploratory-charter.md`.
 2. **Hand the run to a QA engineer.** Watch the record as it fills. Do not run steps yourself unless the plan says so.
 3. **Judge the evidence.** Use `references/evidence-judging.md`.
+   - Before you accept a number or a clean scan, check it with `references/numbers-and-coverage.md`.
    - Confirm the proof ran on the reviewed code: the record states the deployment and commit, and the source
      diff between them is empty.
    - Check every clause has its own line with step, ids, timestamp and result.
@@ -199,6 +200,7 @@ paths or secrets.
 
 ## References
 
+- `references/numbers-and-coverage.md`: what was measured, what was skipped and how to word it.
 - `references/proof-plan-template.md`: the proof plan template.
 - `references/evidence-judging.md`: the checks and verdicts.
 - `references/severity-and-risk.md`: the severity scale and the risk-based test strategy.

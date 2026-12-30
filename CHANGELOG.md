@@ -2,6 +2,10 @@
 
 All notable changes to QA lead are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- Added `references/numbers-and-coverage.md`: what was measured, what was skipped and how to word it.
+
 ## v0.2.0
 
 - New README: what it does is shown first, with every earlier section kept below.
