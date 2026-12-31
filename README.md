@@ -19,23 +19,9 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**QA Lead Agent** is a free, open-source AI agent skill. It turns features into proof plans, judges evidence and decides when a feature can be called verified. Runs the release test gate and a flaky-test register. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**QA Lead Agent** is a free, open-source AI agent skill. It shows which mistakes your tests would let through, turns features into proof plans and decides when a feature can be called verified. It runs the release test gate and a flaky-test register. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
-
-**Your coding agent wrote tests and they are all green. Would they notice a mistake?** The script makes small mistakes in a copy of
-your code and shows which ones the tests let through:
-
-```text
-$ python3 ../gate_check.py --gate "python3 check_price.py" --break price.py
-8 of 15 breaks were noticed (15 possible, --max 20)
-| price.py:9 | limit moved by one | `if lessons >= 10:` | `if lessons > 10:` |
-| price.py:12 | a number changed | `total = total - 10` | `total = total - 11` |
-```
-
-Shortened. Here nobody had checked what exactly ten lessons cost. Run it inside `skills/qa-lead-agent/scripts/sample/`. It works with
-any test command. It does not see behaviour nobody wrote a line for, settings and layout. A few breaks change nothing a customer
-could notice.
 
 <h3>Proof sized by the risk</h3>
 
@@ -76,6 +62,12 @@ A failing test is rerun alone first. One that passes alone is registered with an
 8. **With other people.** Review with one judge, coverage numbers and freezing a build.
 
 </details>
+
+## What the script does not do
+
+`gate_check.py` works with any test command and changes only a copy of your project. It does not see behaviour nobody wrote a line for,
+settings and layout. A few breaks change nothing a customer could notice. Tests that write to a real database or send mail do it
+here too, so look first.
 
 ## Quick install
 
