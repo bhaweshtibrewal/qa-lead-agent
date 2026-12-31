@@ -2,6 +2,17 @@
 
 All notable changes to QA lead are listed here. Versions follow semantic versioning.
 
+## v0.6.0
+
+- New: `scripts/gate_check.py` breaks your code on purpose in a temporary copy, one small mistake at a time. It lists the ones
+  your tests did not notice. It also proves a check of one file with a good and a bad example. It never says a gate is fine when
+  it could not prove it.
+- New: a sample price with weak tests, a worked example made with it and tests.
+- Changed: a founder with a coding agent is the default. The table of proof by risk and the verdicts are in `SKILL.md`.
+- Changed: `how-we-review.md`, `numbers-and-coverage.md` and `run-evidence-and-freeze.md` are one file now,
+  `references/teams-and-long-builds.md`. Nothing was cut.
+- `SKILL.md` is shorter and gives a first result before it asks.
+
 ## v0.5.0
 
 - The worked example is corrected: what it says now follows from its own numbers and sources.

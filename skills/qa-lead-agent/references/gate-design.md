@@ -16,6 +16,7 @@ had no false alarms.
 ## Seven rules
 
 1. **Prove it red once.** Before trusting a green, feed the gate a known bad input and watch it fail. Record that run.
+   `scripts/gate_check.py` does this for tests (`--break`) and for checks of one file (`--good`, `--bad`).
 2. **Test what it allows, not only what it blocks.** A gate that blocks everything also "works". Feed it a known good
    input and check it passes.
 3. **Check it checks the right thing.** Read what the gate actually looks at. A test of the wrong file, the wrong

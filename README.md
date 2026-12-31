@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/qa-lead-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/qa-lead-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -22,6 +22,20 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 **QA Lead Agent** is a free, open-source AI agent skill. It turns features into proof plans, judges evidence and decides when a feature can be called verified. Runs the release test gate and a flaky-test register. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
+
+**Your coding agent wrote tests and they are all green. Would they notice a mistake?** The script makes small mistakes in a copy of
+your code and shows which ones the tests let through:
+
+```text
+$ python3 ../gate_check.py --gate "python3 check_price.py" --break price.py
+8 of 15 breaks were noticed (15 possible, --max 20)
+| price.py:9 | limit moved by one | `if lessons >= 10:` | `if lessons > 10:` |
+| price.py:12 | a number changed | `total = total - 10` | `total = total - 11` |
+```
+
+Shortened. Here nobody had checked what exactly ten lessons cost. Run it inside `skills/qa-lead-agent/scripts/sample/`. It works with
+any test command. It does not see behaviour nobody wrote a line for, settings and layout. A few breaks change nothing a customer
+could notice.
 
 <h3>Proof sized by the risk</h3>
 
@@ -52,30 +66,14 @@ A failing test is rerun alone first. One that passes alone is registered with an
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-The skill gives the agent a QA lead's full loop:
-
-1. **Proof plan.** Split "done when" into clauses, each with the evidence that would prove it, plus pre-flight, data
-   created, kept data and cleanup.
-2. **Run.** A QA engineer runs the plan while the lead watches the record.
-3. **Judge.** Right code, every clause shown, cleanup proven, then VERIFIED, PARTIAL or FAILED.
-4. **Ready-to-mark list.** Verified features waiting for the owner's final go.
-5. **Release gate.** Type check, full suite, build, migrations, proof plans and a check that traffic moved.
-6. **Flaky-test register.** Rerun alone first, then track, own and fix.
-7. **Gate design.** Hard or advisory, prove each gate red once, test what it allows, check the deployed product.
-8. **Risk-based strategy.** Production proof for money, sign-in, data loss and public pages. Tests for the rest.
-9. **Severity scale and exploratory charters.** A Blocker to Minor scale with examples plus time-boxed charters.
-10. **Lean review.** The runner self-checks, one independent judge reads the record, specialists join only on a
-    trigger and there is at most one fix round. Ordinary work ships first. Money, sign-in, data loss, migrations and
-    legal words keep full proof.
-11. **Run evidence.** Executed, skipped and inconclusive counts, fail-first tests, a mistake register and
-    sweep-then-freeze on long builds.
-12. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/qa-lead-agent.md`, detects what it can and
-    asks at most 5 questions with defaults (never a secret, never over your edits).
-
-Only production evidence gives VERIFIED. Staging evidence gives VERIFIED ON STAGING.
-
-The `references/` folder holds the proof plan template, evidence judging rules, the severity and risk guide, gate
-design, the exploratory charter, the release gate, the flaky-test register and one invented worked example.
+1. **Tests that notice.** `gate_check.py` breaks the code in a copy and lists the breaks the tests did not see.
+2. **A verdict on "done".** One row per promise, then VERIFIED, PARTIAL or FAILED with what is missing.
+3. **Proof by risk.** Money, sign-in and deleting need a run in the live product. A small setting needs a test.
+4. **A plan.** At most ten steps, the risky ones first, each with the evidence to keep.
+5. **GO or NO-GO.** A release gate with the open lines on top.
+6. **Tests that fail sometimes.** Run alone first, then registered or fixed.
+7. **Checks you can trust.** Seven rules and a record of when each was last seen red.
+8. **With other people.** Review with one judge, coverage numbers and freezing a build.
 
 </details>
 
@@ -108,29 +106,27 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-Install it and ask for a task. The first time, it looks for `.crew/profile.md` (facts every crew member shares) and
-`.crew/qa-lead-agent.md` (this role's answers). If they are missing it detects what it can from your project, asks at
-most 5 short questions with a default for each and shows what it will save before saving it. Say "skip" to use the
-defaults and get the task done now, or "reconfigure" later to change the answers. It never stores a secret (only the
-name of an environment variable) and never overwrites a line you edited.
+You get a first result from what you point at, before any question. Then the skill reads `.crew/profile.md` (shared by every
+crew member) and `.crew/qa-lead-agent.md` if they exist, asks at most 3 short questions with defaults and offers to save the
+answers. Say "skip" to use the defaults or "reconfigure" later. It never stores a secret (only the name of an environment
+variable) and never overwrites a line you edited.
 
 ## How it works
 
-1. The skill is one folder: `skills/qa-lead-agent/SKILL.md` plus 8 reference files that load only when a step needs them.
+1. The skill is one folder: `skills/qa-lead-agent/SKILL.md`, one script with a sample and reference files that load only when a step
+   needs them.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
-3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown: no binary, no background process and no account.
+3. It gives a first result, then asks only for what is missing.
+4. The script is Python (standard library). It runs the test command you give it in a temporary copy and leaves your files alone.
 
 ## Rules it follows
 
 From `SKILL.md`, word for word:
 
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
+- A gate nobody has seen red proves nothing when it is green.
 - Passing tests and reading the code are not enough to call a feature verified.
-- Each clause of "done when" needs its own evidence line. If even one clause lacks evidence, the feature is PARTIAL.
-- Evidence never contains a key, password, cookie, token, private link or one-time code.
+- Skipped is not passed. Say how many ran, how many were skipped and what was not looked at.
+- Never invent facts, numbers or quotes. No evidence means PARTIAL, however good it looks.
 
 </details>
 
@@ -288,7 +284,9 @@ Installer commands change between versions. If one fails, check it against your 
 ```text
 skills/qa-lead-agent/SKILL.md          the workflow (Agent Skills format)
 skills/qa-lead-agent/references/       playbooks, templates and checklists
-skills/qa-lead-agent/references/run-evidence-and-freeze.md   reference
+skills/qa-lead-agent/references/teams-and-long-builds.md   reference
+skills/qa-lead-agent/scripts/   the gate check and a sample with weak tests
+tests/                            plain-assert tests (python3 tests/run_all.py)
 AGENTS.md                         the same workflow for other agents
 tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/plugin.json        plugin manifest
@@ -307,6 +305,7 @@ CITATION.cff                      how to cite this repo
 export CHECK_BANNED_WORDS=path/to/banned-words.txt   # your own private list, one word per line, never committed
 python3 tools/check_repo.py --generic   # --generic: the video-study checks (post ids, view counts, captions) are off
 gitleaks detect --source .
+python3 tests/run_all.py   # the tests: standard library only, no network
 pip install skills-ref && agentskills validate skills/qa-lead-agent   # the skills-ref package installs agentskills
 ```
 
