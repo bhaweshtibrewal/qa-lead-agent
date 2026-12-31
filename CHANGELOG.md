@@ -2,6 +2,12 @@
 
 All notable changes to QA lead are listed here. Versions follow semantic versioning.
 
+## v0.6.2
+
+- The page has a new title: "QA Lead: know if your tests would catch a real mistake". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.6.1
 
 - Fixed: `gate_check.py --break` kept a whole copy of the file for every possible break, so a data file of 1 MB with many numbers could fill the memory. It keeps only the place and the new text now. The breaks it tries stay the same.
