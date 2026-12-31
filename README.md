@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="QA Lead Agent: Turn features into proof plans and judge when work is verified. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="QA Lead Agent: Your tests are green. See which mistakes they would let through. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # QA Lead Agent: AI agent skill for Claude, ChatGPT and Gemini
 
-<h3>Mark a feature verified only when every clause of it has proof.</h3>
+<h3>Your tests are green. See which mistakes they would let through.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: a feature is judged PARTIAL because one clause has no evidence, then VERIFIED after a second run." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of gate_check.py: it makes 15 small mistakes in a copy of a price file and the green tests notice 8. The other 7 are listed with their line." width="100%"></picture></p>
 
 </div>
 
@@ -23,25 +23,33 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
+<h3>Six checks later</h3>
+
+<img align="right" src="assets/row-1.svg" alt="Six checks later: a captured run" width="470">
+
+The missing tests are named one by one. What is left changes nothing and is written down as such.
+
+<br clear="all">
+
+<h3>A verdict for each promise</h3>
+
+<img align="right" src="assets/row-2.svg" alt="A verdict for each promise: quoted from the worked example" width="470">
+
+A feature is verified only when every clause of it was shown.
+
+<br clear="all">
+
 <h3>Proof sized by the risk</h3>
 
-<img align="right" src="assets/row-1.svg" alt="Proof sized by the risk: quoted from the worked example" width="470">
+<img align="right" src="assets/row-3.svg" alt="Proof sized by the risk: quoted from the worked example" width="470">
 
 A feature that touches money, sign-in or permissions gets heavier proof than a copy change.
 
 <br clear="all">
 
-<h3>A gate that checks the live product</h3>
-
-<img align="right" src="assets/row-2.svg" alt="A gate that checks the live product: quoted from the worked example" width="470">
-
-After a deploy it confirms traffic reached the new version before it runs the proof plans.
-
-<br clear="all">
-
 <h3>Flaky tests tracked, not ignored</h3>
 
-<img align="right" src="assets/row-3.svg" alt="Flaky tests tracked, not ignored: quoted from the worked example" width="470">
+<img align="right" src="assets/row-4.svg" alt="Flaky tests tracked, not ignored: quoted from the worked example" width="470">
 
 A failing test is rerun alone first. One that passes alone is registered with an owner.
 
@@ -63,11 +71,20 @@ A failing test is rerun alone first. One that passes alone is registered with an
 
 </details>
 
-## What the script does not do
+<details>
+<summary><b>Repeat the runs on this page</b></summary>
 
-`gate_check.py` works with any test command and changes only a copy of your project. It does not see behaviour nobody wrote a line for,
-settings and layout. A few breaks change nothing a customer could notice. Tests that write to a real database or send mail do it
-here too, so look first.
+Every terminal on this page is a captured run of the files in this repo. Nothing in it was edited, long lines are only
+wrapped. To repeat them:
+
+```bash
+git clone https://github.com/bhaweshtibrewal/qa-lead-agent
+cd qa-lead-agent/skills/qa-lead-agent/scripts/sample
+python3 ../gate_check.py --gate "python3 check_price.py" --break price.py | sed -n '2p;4,99p'
+python3 ../gate_check.py --gate "python3 check_price_after.py" --break price.py | sed -n 2p
+```
+
+</details>
 
 ## Quick install
 
@@ -155,6 +172,17 @@ Run the release gate for the v2.3 branch and list what blocks it.
 ```text
 We added a CI check that blocks merges with broken links. Prove it red once and tell me what it cannot see.
 ```
+
+</details>
+
+<details>
+<summary><b>What it does not do</b></summary>
+
+## What the script does not do
+
+`gate_check.py` works with any test command and changes only a copy of your project. It does not see behaviour nobody wrote a line for,
+settings and layout. A few breaks change nothing a customer could notice. Tests that write to a real database or send mail do it
+here too, so look first.
 
 </details>
 
