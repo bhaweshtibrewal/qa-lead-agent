@@ -21,7 +21,9 @@ Exit 0 every break was noticed, 1 the gate missed something, 2 nothing could be 
 from __future__ import annotations
 
 import argparse
+import bisect
 import datetime
+import hashlib
 import os
 import re
 import shlex
@@ -62,27 +64,30 @@ def mask(text, ext):
 
 
 def find_breaks(text, ext):
-    """[(line number, what, old line, new line, whole new text)] in order of importance."""
+    """[(line number, what, old line, new line, (start, end, new piece))] in order of importance. The whole new text is made only for
+    the breaks that are tried: one copy for each possible break fills the memory. Of a very long line only the start is kept."""
     out, code = [], mask(text, ext)
     skip = re.compile(r"^\s*(?:import|from|package|using|use|#include|export \* |@)\b")
     starts = [0] + [m.end() for m in re.finditer("\n", text)]
     for rank, (what, pat, new) in enumerate(BREAKS):
         for m in re.finditer(pat, code):
-            n = next(i for i in range(len(starts) - 1, -1, -1) if starts[i] <= m.start())
-            line = text[starts[n]:].split("\n", 1)[0]
+            n = bisect.bisect_right(starts, m.start()) - 1
+            first, end = starts[n], starts[n + 1] - 1 if n + 1 < len(starts) else len(text)
+            line = text[first:min(end, first + 2000)]
             if skip.match(line):
                 continue
             old = m.group(0)
             to = new if new is not None else {"true": "false", "True": "False", "false": "true", "False": "True"}.get(old)
             if to is None:
                 to = str(int(old) + 1) if old.isdigit() else str(round(float(old) + 1, 6))
-            changed = text[:m.start()] + to + text[m.end():]
             if ext == ".py":
                 try:
-                    compile(changed, "x", "exec")
+                    compile(text[:m.start()] + to + text[m.end():], "x", "exec")
                 except (SyntaxError, ValueError):
                     continue
-            out.append((rank, n + 1, what, line.strip(), changed[starts[n]:].split("\n", 1)[0].strip(), changed))
+            at = m.start() - first
+            became = line[:at] + to + line[at + len(old):] if at < len(line) else line
+            out.append((rank, n + 1, what, line.strip()[:300], became.strip()[:300], (m.start(), m.end(), to)))
     return [x[1:] for x in sorted(out, key=lambda x: (x[0], x[1]))]
 
 
@@ -134,15 +139,55 @@ def copy_project(root, to):
     shutil.copytree(root, to, ignore=ignore, symlinks=True, dirs_exist_ok=True)
 
 
-def commit_of(root):
-    def git(*a):
-        r = subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True)
-        return r.stdout.strip() if r.returncode == 0 else ""
+def safe_git(folder, *args, data=b""):
+    """git for a folder that may come from somebody else: no program named in its .git/config starts (fsmonitor, hook, pager,
+    signature check, fetch). Not for status, add, checkout or a diff of working files: those start the filters the config names.
+    Gives return code 127 when git did not run."""
+    env = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="none", LC_ALL="C")
+    cmd = ["git", "--no-pager", "-C", str(folder), "-c", "core.fsmonitor=false", "-c", "core.hooksPath=" + os.devnull,
+           "-c", "log.showSignature=false", *args]
     try:
-        head = git("rev-parse", "--short", "HEAD")
-        return "no commit" if not head else head + (" with changes not committed" if git("status", "--porcelain") else "")
-    except OSError:
+        return subprocess.run(cmd, input=data, capture_output=True, env=env, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return subprocess.CompletedProcess(cmd, 127, b"", b"git did not run")
+
+
+def not_committed(folder, names=None):
+    """Which of these names (all when none are given) are not in the last commit as they are now. None when git has no list for this
+    folder. It compares the content itself, because git status starts the filters a folder's config names. A file that goes through such a filter (Git LFS)
+    is left out: nobody knows without starting it."""
+    listed = safe_git(folder, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if listed.returncode:
+        return None
+    kept = {}
+    for entry in safe_git(folder, "ls-tree", "-r", "-z", "HEAD").stdout.split(b"\0"):
+        info, _, name = entry.partition(b"\t")
+        if b" blob " in info:
+            kept[os.fsdecode(name)] = info.split()[2].decode()
+    known = set(kept) | {os.fsdecode(n) for n in listed.stdout.split(b"\0")}
+    names = [n for n in (known if names is None else names) if n in known and not Path(folder, n).is_dir()]
+    attrs = safe_git(folder, "check-attr", "-z", "--stdin", "filter", "ident", "working-tree-encoding", data=b"\0".join(map(os.fsencode, names))).stdout.split(b"\0")
+    filtered = {os.fsdecode(n) for n, value in zip(attrs[::3], attrs[2::3]) if value not in (b"unspecified", b"unset")}
+    out = set()
+    for n in names:
+        p = Path(folder, n)
+        try:
+            body = os.fsencode(os.readlink(p)) if p.is_symlink() else p.read_bytes()
+        except OSError:  # deleted
+            out.add(n)
+            continue
+        sha = hashlib.sha256 if len(kept.get(n, "")) == 64 else hashlib.sha1
+        same = {sha(b"blob %d\0" % len(b) + b).hexdigest() for b in (body, body.replace(b"\r\n", b"\n"))}
+        if n not in filtered and kept.get(n) not in same:
+            out.add(n)
+    return out
+
+
+def commit_of(root):
+    head = safe_git(root, "rev-parse", "--short", "HEAD")
+    if head.returncode:
         return "no commit"
+    return head.stdout.decode("utf-8", "replace").strip() + (" with changes not committed" if not_committed(root) else "")
 
 
 def fail(msg):
@@ -231,8 +276,8 @@ def check_code(a, root):
                 plan.append((rel, text, find_breaks(text, rel.suffix)))
         share, total = max(1, a.max // max(1, len(plan))), 0
         for rel, text, found in plan:
-            for n, what, old, new, changed in pick(found, share):
-                (tmp / rel).write_bytes(changed.encode("utf-8"))
+            for n, what, old, new, (start, end, piece) in pick(found, share):
+                (tmp / rel).write_bytes((text[:start] + piece + text[end:]).encode("utf-8"))
                 code, *_ = run(a.gate, tmp, limit)
                 total += 1
                 if code == 0:

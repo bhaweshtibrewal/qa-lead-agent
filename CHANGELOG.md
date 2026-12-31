@@ -2,6 +2,11 @@
 
 All notable changes to QA lead are listed here. Versions follow semantic versioning.
 
+## v0.6.1
+
+- Fixed: `gate_check.py --break` kept a whole copy of the file for every possible break, so a data file of 1 MB with many numbers could fill the memory. It keeps only the place and the new text now. The breaks it tries stay the same.
+- Fixed: `--record` asked `git status` about the project. A folder that came with its own `.git/config` could start a program on your computer that way. It compares the files with the last commit itself now and starts nothing that config names. "With changes not committed" is about the folder you check (`--root`), not about the rest of a larger repo.
+
 ## v0.6.0
 
 - New: `scripts/gate_check.py` breaks your code on purpose in a temporary copy, one small mistake at a time. It lists the ones
