@@ -176,3 +176,57 @@ def test_a_file_with_many_numbers_does_not_fill_the_memory():
         peak = tracemalloc.get_traced_memory()[1]
         tracemalloc.stop()
         assert len(found) >= 19_999 and peak < 100_000_000, (len(found), peak)
+
+
+# Sweep of 2 January 2027.
+STRONG = "from a import ok\nassert ok(18) and not ok(17)\n"
+
+
+def test_a_record_that_cannot_be_written_stops_before_the_work():
+    for where in ("no/such/folder/gates.md", "."):
+        code, out, _ = run({"a.py": LIMIT, "t.py": STRONG}, "--gate", f"{PY} t.py", "--break", "a.py", "--record", where)
+        assert code == 2 and "NOTHING PROVED" in out and "--record" in out and "Untouched" not in out, out
+
+
+def test_a_project_that_cannot_be_copied_is_not_a_missed_break():
+    import os
+    if not hasattr(os, "mkfifo"):
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        d = pathlib.Path(tmp)
+        (d / "a.py").write_text(LIMIT)
+        (d / "t.py").write_text(STRONG)
+        os.mkfifo(d / "puma.pipe")
+        r = subprocess.run([sys.executable, "-I", str(SCRIPT), "--gate", f"{PY} t.py", "--break", "a.py"], capture_output=True, text=True, cwd=d, timeout=60)
+        assert r.returncode == 0 and "2 of 2 breaks" in r.stdout, r.stdout + r.stderr  # a pipe or a socket is no file: it stays out
+        if os.name == "posix" and os.geteuid():
+            (d / "locked").write_text("x")
+            (d / "locked").chmod(0)
+            r = subprocess.run([sys.executable, "-I", str(SCRIPT), "--gate", f"{PY} t.py", "--break", "a.py"], capture_output=True, text=True, cwd=d, timeout=60)
+            assert r.returncode == 2 and "NOTHING PROVED" in r.stderr and "locked" in r.stderr and "Traceback" not in r.stderr, r.stderr
+
+
+def test_a_python_file_with_a_byte_order_mark_is_broken_too():
+    code, out, _ = run({"a.py": b"\xef\xbb\xbf" + LIMIT.encode(), "t.py": STRONG}, "--gate", f"{PY} t.py", "--break", "a.py")
+    assert code == 0 and "2 of 2 breaks were noticed" in out, out
+
+
+def test_a_file_where_nothing_was_broken_is_named():
+    files = {"a.py": LIMIT, "b.py": "NAME = 'x'\n", "t.py": "import b\n" + STRONG}
+    code, out, _ = run(files, "--gate", f"{PY} t.py", "--break", "a.py", "b.py")
+    assert code == 0 and "2 of 2 breaks were noticed" in out and "NOT TRIED: b.py" in out, out
+
+
+def test_max_is_kept_with_many_files():
+    files = {f"m{i}.py": f"def f(n):\n    return n >= {i}\n" for i in range(4)}
+    files["t.py"] = "".join(f"import m{i}\nassert m{i}.f({i}) and not m{i}.f({i} - 1)\n" for i in range(4))
+    code, out, _ = run(files, "--gate", f"{PY} t.py", "--break", *sorted(files)[:4], "--max", "2")
+    assert "2 of 2 breaks were noticed" in out and "NOT TRIED: m2.py" in out and "NOT TRIED: m3.py" in out, out
+
+
+def test_comments_of_php_and_ruby_are_not_code():
+    php = "<?php\n# old rule: $n >= 21\n#[Pure]\nfunction ok($n) { return $n >= 18; } # >= 3\n"
+    assert {n for n, *_ in g.find_breaks(php, ".php")} == {4}
+    assert all("# >= 3" in new for _, _, _, new, _ in g.find_breaks(php, ".php"))
+    ruby = "=begin\nn >= 21\n=end\ndef ok(n)\n  n >= 18\nend\n"
+    assert {n for n, *_ in g.find_breaks(ruby, ".rb")} == {5}

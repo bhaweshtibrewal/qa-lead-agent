@@ -60,6 +60,7 @@ def mask(text, ext):
     parts = [r'"""[\s\S]*?"""', r"'''[\s\S]*?'''"] if ext == ".py" else []
     parts += [r'"(?:\\.|[^"\\\n])*"', r"'(?:\\.|[^'\\\n])*'", r"`(?:\\.|[^`\\])*`"]
     parts += [r"#[^\n]*"] if ext in HASH else [r"/\*[\s\S]*?\*/", r"//[^\n]*"]
+    parts += {".php": [r"#(?!\[)[^\n]*"], ".rb": [r"(?m:^=begin\b)[\s\S]*?(?m:^=end\b)"]}.get(ext, [])
     return re.sub("|".join(parts), lambda m: re.sub(r"[^\n]", "\x00", m.group(0)), text)
 
 
@@ -82,7 +83,7 @@ def find_breaks(text, ext):
                 to = str(int(old) + 1) if old.isdigit() else str(round(float(old) + 1, 6))
             if ext == ".py":
                 try:
-                    compile(text[:m.start()] + to + text[m.end():], "x", "exec")
+                    compile((text[:m.start()] + to + text[m.end():]).lstrip("\ufeff"), "x", "exec")
                 except (SyntaxError, ValueError):
                     continue
             at = m.start() - first
@@ -135,6 +136,8 @@ def copy_project(root, to):
                 target = Path(to) / full.relative_to(root)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.symlink_to(full.resolve(), target_is_directory=True)
+            elif not (full.is_symlink() or full.is_file() or full.is_dir()):
+                gone.add(n)  # a socket or a pipe of a running program
         return gone
     shutil.copytree(root, to, ignore=ignore, symlinks=True, dirs_exist_ok=True)
 
@@ -252,7 +255,10 @@ def check_code(a, root):
         files.append((p.relative_to(root), text))
     with tempfile.TemporaryDirectory(prefix="gate-check-") as tmp:
         tmp = Path(tmp).resolve() / root.name
-        copy_project(root, tmp)
+        try:
+            copy_project(root, tmp)
+        except OSError as e:  # shutil.Error holds a list: (from, to, why)
+            return fail("the project could not be copied: " + (f"{e.args[0][0][0]}: {e.args[0][0][2]}" if isinstance(e, shutil.Error) else str(e)))
         for rel, _ in files:
             if not (tmp / rel).is_file() or LINK & set(rel.parts):
                 return fail(f"{rel} sits in a folder that is not copied")
@@ -274,9 +280,12 @@ def check_code(a, root):
                 unread.append(str(rel))
             else:
                 plan.append((rel, text, find_breaks(text, rel.suffix)))
-        share, total = max(1, a.max // max(1, len(plan))), 0
+        share, total, untried = max(1, a.max // max(1, len(plan))), 0, []
         for rel, text, found in plan:
-            for n, what, old, new, (start, end, piece) in pick(found, share):
+            chosen = pick(found, min(share, a.max - total))
+            if not chosen:
+                untried.append(f"NOT TRIED: {rel}. " + (f"--max {a.max} was used up before it" if found else "This script found nothing in it that it can break"))
+            for n, what, old, new, (start, end, piece) in chosen:
                 (tmp / rel).write_bytes((text[:start] + piece + text[end:]).encode("utf-8"))
                 code, *_ = run(a.gate, tmp, limit)
                 total += 1
@@ -292,6 +301,7 @@ def check_code(a, root):
     possible = sum(len(f) for *_, f in plan)
     if total:
         lines.append(f"{noticed} of {total} breaks were noticed ({possible} possible, --max {a.max})")
+    lines += untried
     if missed:
         lines += ["", "The gate stayed green with these:", "", "| Where | Break | The line | Became |", "|---|---|---|---|"]
         cell = lambda s: "`" + s.replace("|", "\\|")[:90] + "`"
@@ -318,6 +328,10 @@ def main(argv=None):
         return fail("--max wants 1 or more")
     if a.breaks and (a.good or a.bad) or not (a.breaks or a.good or a.bad):
         return fail("give --break FILE, or --good FILE with --bad FILE")
+    if a.record:
+        rec = Path(a.record).resolve()
+        if rec.is_dir() or not rec.parent.is_dir() or not os.access(rec if rec.exists() else rec.parent, os.W_OK):
+            return fail(f"--record: {a.record} cannot be written. Is the folder there?")
     return check_code(a, root) if a.breaks else check_files(a, root)
 
 

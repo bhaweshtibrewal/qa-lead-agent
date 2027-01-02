@@ -2,6 +2,15 @@
 
 All notable changes to QA lead are listed here. Versions follow semantic versioning.
 
+## v0.6.4
+
+- Fixed: a file in which `gate_check.py` could break nothing was left out without a word and the gate was still called good. It is named now as "NOT TRIED".
+- Fixed: a Python file saved with a byte order mark had no breaks at all. It is broken like any other now.
+- Fixed: `--record` into a folder that does not exist crashed after the whole run. It stops before the run now.
+- Fixed: a socket of a running server or a file without read permission crashed the script with exit 1, which means "the gate missed something". Sockets stay out of the copy now. An unreadable file gives exit 2 with its name.
+- Fixed: `--max 2` with four files made four breaks. It makes two now and names the files it did not reach.
+- Fixed: `#` comments in PHP and `=begin` comments in Ruby were broken as if they were code, which gave false misses.
+
 ## v0.6.3
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

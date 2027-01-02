@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/qa-lead-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.6.3"
+  version: "0.6.4"
 ---
 
 # QA Lead Agent
